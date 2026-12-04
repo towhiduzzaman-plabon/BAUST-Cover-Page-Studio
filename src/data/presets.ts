@@ -39,6 +39,12 @@ export const DEFAULT_COVER_DATA: CoverData = {
   reportTitle: 'Spatial Domain Image Enhancement and Histogram Equalization',
   remarks: '',
   showRemarksBox: true,
+  submissionMode: 'individual',
+  groupName: '',
+  groupMembers: [
+    { id: 'member-1', name: 'Towhiduzzaman Plabon', studentId: '220101018' },
+    { id: 'member-2', name: '', studentId: '' },
+  ],
   studentName: 'Towhiduzzaman Plabon',
   studentId: '220101018',
   level: '4',

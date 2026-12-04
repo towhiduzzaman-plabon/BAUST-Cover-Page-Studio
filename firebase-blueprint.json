@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "SiteStat": {
+      "title": "SiteStat",
+      "description": "Global visitor counter record for the BAUST Cover Studio application.",
+      "type": "object",
+      "properties": {
+        "totalVisits": {
+          "type": "integer",
+          "description": "Cumulative visitor session count."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest recorded visit."
+        }
+      },
+      "required": ["totalVisits", "updatedAt"]
+    },
+    "PresenceSession": {
+      "title": "PresenceSession",
+      "description": "Ephemeral active visitor presence session (contains no PII).",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Client-generated ephemeral session identifier."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Non-PII display label for active viewer (e.g., CSE Student or Guest)."
+        },
+        "department": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 12,
+          "description": "Short BAUST department code (e.g., CSE, EEE, ME)."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the browser tab is currently active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when session started."
+        },
+        "lastSeen": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest heartbeat."
+        }
+      },
+      "required": ["sessionId", "label", "department", "active", "createdAt", "lastSeen"]
+    }
+  },
+  "firestore": {
+    "/site_stats/{statId}": {
+      "schema": { "$ref": "#/entities/SiteStat" },
+      "description": "Global visitor counter document at /site_stats/global."
+    },
+    "/presence/{sessionId}": {
+      "schema": { "$ref": "#/entities/PresenceSession" },
+      "description": "Active visitor presence heartbeat sessions."
+    }
+  }
+}

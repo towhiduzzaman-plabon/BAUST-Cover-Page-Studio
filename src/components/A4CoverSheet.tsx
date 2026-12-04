@@ -98,25 +98,62 @@ export const A4CoverSheet: React.FC<A4CoverSheetProps> = ({ data }) => {
             className="border-r border-black px-3.5 pt-2.5 pb-6 flex flex-col justify-between min-h-[225px]"
             style={{ borderColor: '#000000' }}
           >
-            <div className="space-y-4">
-              <div className="font-bold">Submitted By:</div>
+            {data.submissionMode === 'group' ? (
+              <div className="space-y-2.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-bold">Submitted By:</span>
+                  {data.groupName.trim() && (
+                    <span className="font-bold text-[14px]">({data.groupName.trim()})</span>
+                  )}
+                </div>
 
-              <div className="font-bold">
-                Name:{' '}
-                <span className="font-bold">{data.studentName.trim()}</span>
-              </div>
+                <div
+                  className={`space-y-1.5 ${
+                    data.groupMembers.length >= 5
+                      ? 'text-[12.5px] leading-snug'
+                      : data.groupMembers.length >= 4
+                        ? 'text-[13.5px] leading-snug'
+                        : 'text-[14.5px] leading-snug'
+                  }`}
+                >
+                  {data.groupMembers.map((member, index) => (
+                    <div key={member.id} className="font-bold">
+                      <span>{index + 1}. </span>
+                      <span>{member.name.trim() || '____________________'}</span>
+                      {member.studentId.trim() ? (
+                        <span className="font-normal"> (ID: {member.studentId.trim()})</span>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
 
-              <div className="font-bold">
-                ID: <span className="font-bold">{data.studentId.trim()}</span>
+                <div className="font-bold pt-1 text-[14.5px]">
+                  Level: <span className="font-bold">{data.level.trim()}</span> Term:{' '}
+                  <span className="font-bold">{data.term.trim()}</span>
+                  {data.section.trim() ? ` (${data.section.trim()})` : ''}
+                </div>
               </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="font-bold">Submitted By:</div>
 
-              <div className="font-bold">
-                Level:{' '}
-                <span className="font-bold">{data.level.trim()}</span> Term:{' '}
-                <span className="font-bold">{data.term.trim()}</span>
-                {data.section.trim() ? ` (${data.section.trim()})` : ''}
+                <div className="font-bold">
+                  Name:{' '}
+                  <span className="font-bold">{data.studentName.trim()}</span>
+                </div>
+
+                <div className="font-bold">
+                  ID: <span className="font-bold">{data.studentId.trim()}</span>
+                </div>
+
+                <div className="font-bold">
+                  Level:{' '}
+                  <span className="font-bold">{data.level.trim()}</span> Term:{' '}
+                  <span className="font-bold">{data.term.trim()}</span>
+                  {data.section.trim() ? ` (${data.section.trim()})` : ''}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="pt-5 font-bold">
               <span>Submission Date: </span>

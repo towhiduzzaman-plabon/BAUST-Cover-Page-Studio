@@ -6,9 +6,11 @@ import {
   GraduationCap,
   ImagePlus,
   Palette,
+  Plus,
   RotateCcw,
   Trash2,
   UserCheck,
+  Users,
   X,
 } from 'lucide-react';
 import { BAUST_DEPARTMENTS, DESIGNATION_OPTIONS, DOCUMENT_TYPES } from '../data/presets';
@@ -16,6 +18,7 @@ import {
   CoverData,
   CoverTheme,
   CoursePreset,
+  GroupMember,
   TeacherPreset,
   getTodayIsoDate,
 } from '../types/cover';
@@ -86,6 +89,31 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
       teacherDesignation: found.designation,
       teacherDepartment: found.department,
     });
+  };
+
+  const handleAddMember = () => {
+    if (data.groupMembers.length >= 6) return;
+    const nextMember: GroupMember = {
+      id: `member-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: '',
+      studentId: '',
+    };
+    onChange('groupMembers', [...data.groupMembers, nextMember]);
+  };
+
+  const handleUpdateMember = (id: string, field: 'name' | 'studentId', value: string) => {
+    onChange(
+      'groupMembers',
+      data.groupMembers.map((m) => (m.id === id ? { ...m, [field]: value } : m)),
+    );
+  };
+
+  const handleRemoveMember = (id: string) => {
+    if (data.groupMembers.length <= 1) return;
+    onChange(
+      'groupMembers',
+      data.groupMembers.filter((m) => m.id !== id),
+    );
   };
 
   return (
@@ -348,59 +376,186 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
 
             {/* SECTION 2: SUBMITTED BY */}
             <section aria-labelledby="section-student">
-              <div className="flex items-center gap-2 mb-3.5">
-                <GraduationCap className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <h2
-                  id="section-student"
-                  className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-zinc-200"
-                >
-                  Submitted By
-                </h2>
+              <div className="flex items-center justify-between gap-2 mb-3.5">
+                <div className="flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <h2
+                    id="section-student"
+                    className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-zinc-200"
+                  >
+                    Submitted By
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-slate-200/65 dark:bg-black/30 border border-white/60 dark:border-white/5">
+                  <button
+                    type="button"
+                    onClick={() => onChange('submissionMode', 'individual')}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                      data.submissionMode === 'individual'
+                        ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 shadow-sm'
+                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    Individual
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChange('submissionMode', 'group')}
+                    className={`inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                      data.submissionMode === 'group'
+                        ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 shadow-sm'
+                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    <Users className="w-3 h-3" />
+                    Group
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-3.5">
-                <div>
-                  <label htmlFor="student-name" className={LABEL_CLASS}>
-                    Student Name
-                  </label>
-                  <input
-                    id="student-name"
-                    type="text"
-                    value={data.studentName}
-                    onChange={(e) => onChange('studentName', e.target.value)}
-                    placeholder="Towhiduzzaman Plabon"
-                    className={INPUT_CLASS}
-                  />
-                </div>
+                {data.submissionMode === 'individual' ? (
+                  <>
+                    <div>
+                      <label htmlFor="student-name" className={LABEL_CLASS}>
+                        Student Name
+                      </label>
+                      <input
+                        id="student-name"
+                        type="text"
+                        value={data.studentName}
+                        onChange={(e) => onChange('studentName', e.target.value)}
+                        placeholder="Towhiduzzaman Plabon"
+                        className={INPUT_CLASS}
+                      />
+                    </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label htmlFor="student-id" className={LABEL_CLASS}>
-                      Student ID
-                    </label>
-                    <input
-                      id="student-id"
-                      type="text"
-                      value={data.studentId}
-                      onChange={(e) => onChange('studentId', e.target.value)}
-                      placeholder="220101018"
-                      className={`${INPUT_CLASS} font-code-mono`}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="student-section" className={LABEL_CLASS}>
-                      Section (Optional)
-                    </label>
-                    <input
-                      id="student-section"
-                      type="text"
-                      value={data.section}
-                      onChange={(e) => onChange('section', e.target.value)}
-                      placeholder="e.g., Sec A"
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label htmlFor="student-id" className={LABEL_CLASS}>
+                          Student ID
+                        </label>
+                        <input
+                          id="student-id"
+                          type="text"
+                          value={data.studentId}
+                          onChange={(e) => onChange('studentId', e.target.value)}
+                          placeholder="220101018"
+                          className={`${INPUT_CLASS} font-code-mono`}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="student-section" className={LABEL_CLASS}>
+                          Section (Optional)
+                        </label>
+                        <input
+                          id="student-section"
+                          type="text"
+                          value={data.section}
+                          onChange={(e) => onChange('section', e.target.value)}
+                          placeholder="e.g., Sec A"
+                          className={INPUT_CLASS}
+                        />
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label htmlFor="group-name" className={LABEL_CLASS}>
+                          Group Name / No. (Optional)
+                        </label>
+                        <input
+                          id="group-name"
+                          type="text"
+                          value={data.groupName}
+                          onChange={(e) => onChange('groupName', e.target.value)}
+                          placeholder="e.g., Group 02"
+                          className={INPUT_CLASS}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="student-section" className={LABEL_CLASS}>
+                          Section (Optional)
+                        </label>
+                        <input
+                          id="student-section"
+                          type="text"
+                          value={data.section}
+                          onChange={(e) => onChange('section', e.target.value)}
+                          placeholder="e.g., Sec A"
+                          className={INPUT_CLASS}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                          Group Members ({data.groupMembers.length}/6)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleAddMember}
+                          disabled={data.groupMembers.length >= 6}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 disabled:opacity-40 cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          Add Member
+                        </button>
+                      </div>
+
+                      <div className="space-y-2">
+                        {data.groupMembers.map((member, index) => (
+                          <div
+                            key={member.id}
+                            className="p-2.5 rounded-xl bg-white/55 dark:bg-zinc-900/45 border border-slate-200/80 dark:border-white/10 space-y-2"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
+                                Member {index + 1}
+                              </span>
+                              {data.groupMembers.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveMember(member.id)}
+                                  className="p-1 rounded text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+                                  aria-label={`Remove member ${index + 1}`}
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-[1fr_115px] gap-2">
+                              <input
+                                type="text"
+                                value={member.name}
+                                onChange={(e) =>
+                                  handleUpdateMember(member.id, 'name', e.target.value)
+                                }
+                                placeholder={`Student ${index + 1} Name`}
+                                aria-label={`Member ${index + 1} Name`}
+                                className={INPUT_CLASS}
+                              />
+                              <input
+                                type="text"
+                                value={member.studentId}
+                                onChange={(e) =>
+                                  handleUpdateMember(member.id, 'studentId', e.target.value)
+                                }
+                                placeholder="Student ID"
+                                aria-label={`Member ${index + 1} Student ID`}
+                                className={`${INPUT_CLASS} font-code-mono`}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>

@@ -7,6 +7,14 @@ export type DocumentType =
 
 export type CoverTheme = 'baust-classic' | 'academic-navy' | 'monochrome';
 
+export type SubmissionMode = 'individual' | 'group';
+
+export interface GroupMember {
+  id: string;
+  name: string;
+  studentId: string;
+}
+
 export interface CoverData {
   department: string;
   documentType: DocumentType | string;
@@ -16,6 +24,9 @@ export interface CoverData {
   reportTitle: string;
   remarks: string;
   showRemarksBox: boolean;
+  submissionMode: SubmissionMode;
+  groupName: string;
+  groupMembers: GroupMember[];
   studentName: string;
   studentId: string;
   level: string;

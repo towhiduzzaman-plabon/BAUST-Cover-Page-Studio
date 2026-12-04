@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable validation helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSiteStat(data) {
+      return data.keys().hasAll(['totalVisits', 'updatedAt'])
+        && data.keys().hasOnly(['totalVisits', 'updatedAt'])
+        && data.totalVisits is int
+        && data.totalVisits >= 1
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPresence(data) {
+      return data.keys().hasAll(['sessionId', 'label', 'department', 'active', 'createdAt', 'lastSeen'])
+        && data.keys().hasOnly(['sessionId', 'label', 'department', 'active', 'createdAt', 'lastSeen'])
+        && isValidId(data.sessionId)
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 40
+        && data.department is string
+        && data.department.size() >= 2
+        && data.department.size() <= 12
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.lastSeen is timestamp;
+    }
+
+    // Connection check endpoint (read-only single doc)
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Global visitor counter (strictly +1 atomic increment)
+    match /site_stats/{statId} {
+      allow get: if isValidId(statId) && statId == 'global';
+      allow list: if false;
+      allow create: if isValidId(statId)
+        && statId == 'global'
+        && isValidSiteStat(incoming())
+        && incoming().totalVisits == 1
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(statId)
+        && statId == 'global'
+        && isValidSiteStat(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['totalVisits', 'updatedAt'])
+        && incoming().totalVisits == existing().totalVisits + 1
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Ephemeral online presence sessions (non-PII, bounded list queries)
+    match /presence/{sessionId} {
+      allow get: if isValidId(sessionId);
+      allow list: if resource.data.active == true
+        && request.query.limit != null
+        && request.query.limit <= 50;
+      allow create: if isValidId(sessionId)
+        && isValidPresence(incoming())
+        && incoming().sessionId == sessionId
+        && incoming().createdAt == request.time
+        && incoming().lastSeen == request.time;
+      allow update: if isValidId(sessionId)
+        && isValidPresence(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'department', 'active', 'lastSeen'])
+        && incoming().sessionId == existing().sessionId
+        && incoming().createdAt == existing().createdAt
+        && incoming().lastSeen == request.time;
+      allow delete: if false;
+    }
+  }
+}

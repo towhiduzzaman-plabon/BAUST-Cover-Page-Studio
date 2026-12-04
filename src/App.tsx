@@ -14,12 +14,15 @@ import {
 } from 'lucide-react';
 import { CoverPreviewCanvas } from './components/CoverPreviewCanvas';
 import { EditorPanel } from './components/EditorPanel';
+import { LiveStatsWidget } from './components/LiveStatsWidget';
 import { PrintPreviewModal } from './components/PrintPreviewModal';
 import {
+  BAUST_DEPARTMENTS,
   DEFAULT_COVER_DATA,
   INITIAL_COURSE_PRESETS,
   INITIAL_TEACHER_PRESETS,
 } from './data/presets';
+import { useLiveVisitors } from './hooks/useLiveVisitors';
 import { CoverData, CoursePreset, TeacherPreset } from './types/cover';
 
 type UiTheme = 'dark' | 'light';
@@ -48,10 +51,34 @@ export default function App() {
     return 'dark';
   });
 
-  const [coverData, setCoverData] = useState<CoverData>(() => ({
-    ...DEFAULT_COVER_DATA,
-    ...loadFromStorage<Partial<CoverData>>(STORAGE_KEYS.coverData, {}),
-  }));
+  const [coverData, setCoverData] = useState<CoverData>(() => {
+    const saved = loadFromStorage<Partial<CoverData>>(STORAGE_KEYS.coverData, {});
+    return {
+      ...DEFAULT_COVER_DATA,
+      ...saved,
+      groupMembers:
+        Array.isArray(saved.groupMembers) && saved.groupMembers.length > 0
+          ? saved.groupMembers
+          : DEFAULT_COVER_DATA.groupMembers,
+    };
+  });
+
+  const departmentShort = React.useMemo(() => {
+    const matched = BAUST_DEPARTMENTS.find((d) => d.name === coverData.department);
+    if (matched) return matched.short;
+    const paren = coverData.department.match(/\(([^)]+)\)/);
+    if (paren?.[1]) return paren[1].slice(0, 10);
+    return 'BAUST';
+  }, [coverData.department]);
+
+  const {
+    onlineUsers,
+    onlineCount,
+    totalVisits,
+    displayLabel,
+    updateDisplayLabel,
+    isConnected,
+  } = useLiveVisitors(departmentShort);
 
   const [coursePresets, setCoursePresets] = useState<CoursePreset[]>(() =>
     loadFromStorage<CoursePreset[]>(STORAGE_KEYS.coursePresets, INITIAL_COURSE_PRESETS),
@@ -254,8 +281,18 @@ export default function App() {
           </span>
         </div>
 
-        {/* Zone 2: Theme Toggle + Print Preview + Primary PDF CTA */}
+        {/* Zone 2: Live Visitors + Theme Toggle + Print Preview + Primary PDF CTA */}
         <div className="flex items-center gap-2 shrink-0">
+          <LiveStatsWidget
+            onlineUsers={onlineUsers}
+            onlineCount={onlineCount}
+            totalVisits={totalVisits}
+            displayLabel={displayLabel}
+            onUpdateDisplayLabel={updateDisplayLabel}
+            currentDepartmentShort={departmentShort}
+            isConnected={isConnected}
+          />
+
           <button
             type="button"
             onClick={toggleUiTheme}
