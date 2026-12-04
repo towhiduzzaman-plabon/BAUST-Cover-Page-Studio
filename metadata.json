@@ -1,0 +1,6 @@
+{
+  "name": "BAUST CSE Cover Page Studio",
+  "description": "Automated Lab Report and Assignment Cover Page Generator for the Department of Computer Science and Engineering, Bangladesh Army University of Science and Technology (BAUST), Saidpur.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
